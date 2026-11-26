@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR; compound=true; nodesep=0.25; ranksep=0.55; fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="white", color="#555555", margin="0.10,0.04"];
+  edge [color="#555555", arrowsize=0.6];
+  subgraph cluster_in { label="Adaptadores de ENTRADA"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,filled"; fillcolor="#E3F0FB"; color="#7BA7D1";
+    gui [label="Interfaz Swing\nLogin · Formularios común/complejo\nAprobaciones · Reportes · Chatbot"];
+    rest [label="API REST HTTPS + JWT\n/api/auth · /api/incidentes\n/api/chatbot · /api/metricas"];
+  }
+  subgraph cluster_core { label="NÚCLEO (no depende de nada externo)"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,filled"; fillcolor="#F4F9F1"; color="#86B97C";
+    pin [label="Puertos de entrada\nAutenticación · Registrar · Aprobación\nAtención · Consulta · Chatbot · Usuarios", fillcolor="#FFF8E1"];
+    subgraph cluster_app { label="Aplicación"; fontsize=11; style="rounded,filled"; fillcolor="#E8F5E4"; color="#86B97C";
+      cu [label="Casos de uso\n(servicios)"];
+      ag [label="Agentes por eventos\nClasificación → Diagnóstico\n→ Ejecución y verificación"];
+    }
+    subgraph cluster_dom { label="Dominio"; fontsize=11; style="rounded,filled"; fillcolor="#D7EDCF"; color="#5E9E52";
+      dom [label="Incidente (máquina de estados)\nUsuario · Rol · Severidad\nMotorClasificacion · PoliticaAprobacion\nCalculadoraMetricas"];
+    }
+    pout [label="Puertos de salida\nRepositorios · BaseConocimiento\nPlataformaEjecucion · MonitoreoMetricas\nNotificaciones · PublicadorEventos · Cifrador", fillcolor="#FFF8E1"];
+  }
+  subgraph cluster_out { label="Adaptadores de SALIDA"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,filled"; fillcolor="#FDF0DD"; color="#D9A75A";
+    bd [label="SQL Server (JDBC)\no memoria"];
+    kb [label="Base de conocimiento\nTF-IDF (simula Qdrant/Ollama)"];
+    inf [label="Ejecución y Prometheus\n(simulados)"];
+    bus [label="Bus de eventos\n(memoria; Kafka a futuro)"];
+    seg [label="PBKDF2 · Notificaciones"];
+  }
+  gui -> pin; rest -> pin; pin -> cu [lhead=cluster_app]; cu -> dom [lhead=cluster_dom]; ag -> dom [lhead=cluster_dom];
+  cu -> pout; ag -> pout; pout -> bd; pout -> kb; pout -> inf; pout -> bus; pout -> seg; bus -> ag [style=dashed, constraint=false, label=" eventos", fontsize=9];
+}
